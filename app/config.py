@@ -9,6 +9,16 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
 
+# Load Streamlit Community Cloud secrets (if present) without overriding explicit env vars
+try:
+    import streamlit as _st  # type: ignore
+
+    for _k, _v in dict(_st.secrets).items():
+        if isinstance(_v, (str, int, float, bool)) and _k not in os.environ:
+            os.environ[_k] = str(_v)
+except Exception:
+    pass
+
 # Prevent CrewAI interactive tracing prompts and exit hangs in local/CLI runs
 os.environ.setdefault("CREWAI_DISABLE_TELEMETRY", "true")
 os.environ.setdefault("CREWAI_TRACING_ENABLED", "false")
