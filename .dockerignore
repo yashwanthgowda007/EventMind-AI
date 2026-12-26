@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+.env
+data/
+logs/
+.n8n/
+node_modules/
+*.db
+*.log
+.DS_Store

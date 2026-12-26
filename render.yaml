@@ -1,0 +1,53 @@
+# Render Blueprint for College Event Planning Assistant
+# Option A (Recommended single-service deploy): runs all 4 components
+# (Streamlit UI, A2A Policy Reviewer, FastAPI Bridge, n8n) in one Docker service.
+#
+# In Render Dashboard -> New -> Blueprint -> connect this GitHub repo.
+# Set secret env vars (`sync: false`) in the Render UI — never commit secrets.
+
+services:
+  - type: web
+    name: college-event-planning-assistant
+    runtime: docker
+    dockerfilePath: ./Dockerfile.allinone
+    plan: starter
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: SMTP_HOST
+        value: smtp.ethereal.email
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: TEST_INBOX_EMAIL
+        sync: false
+      - key: IMAP_HOST
+        value: imap.ethereal.email
+      - key: IMAP_PORT
+        value: "993"
+      - key: IMAP_USER
+        sync: false
+      - key: IMAP_PASS
+        sync: false
+      - key: N8N_ENABLED
+        value: "true"
+      - key: CREWAI_DISABLE_TELEMETRY
+        value: "true"
+      - key: CREWAI_TRACING_ENABLED
+        value: "false"
+      - key: OTEL_SDK_DISABLED
+        value: "true"

@@ -1,0 +1,55 @@
+# Single-container image running ALL 4 services together:
+#   1. A2A Policy Reviewer Server (127.0.0.1:9100)
+#   2. FastAPI Bridge             (127.0.0.1:8502)
+#   3. n8n Automation Server      (127.0.0.1:5678)
+#   4. Streamlit UI               (0.0.0.0:$PORT, default 8501)
+#
+# Ideal for one-click single-service deployments on Railway or Render Web Service.
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    CREWAI_DISABLE_TELEMETRY=true \
+    CREWAI_TRACING_ENABLED=false \
+    OTEL_SDK_DISABLED=true \
+    PORT=8501 \
+    N8N_USER_FOLDER=/app/.n8n \
+    N8N_PORT=5678 \
+    N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+
+WORKDIR /app
+
+# Install Node.js 22 (required for n8n) + minimal utilities
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    gnupg \
+    build-essential \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" > /etc/apt/sources.list.d/nodesource.list \
+    && apt-get update && apt-get install -y --no-install-recommends nodejs \
+    && npm install -g n8n --no-audit --no-fund \
+    && rm -rf /var/lib/apt/lists/* /root/.npm
+
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
+COPY app/ app/
+COPY documents/ documents/
+COPY n8n/ n8n/
+COPY scripts/ scripts/
+COPY docs/ docs/
+COPY .env.example .env.example
+
+RUN python scripts/generate_sample_pdfs.py && \
+    mkdir -p /app/data /app/logs /app/.n8n && \
+    chmod +x scripts/start_all.sh scripts/docker_entrypoint.sh
+
+RUN python -c "from app.rag import ingest_documents; print(ingest_documents(force_rebuild=True))" || true
+
+EXPOSE 8501
+
+CMD ["/app/scripts/docker_entrypoint.sh"]

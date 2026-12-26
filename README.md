@@ -142,6 +142,16 @@ Verify A2A Agent Card at **`http://127.0.0.1:9100/.well-known/agent-card.json`**
 
 ---
 
+## ☁️ Cloud & Docker Deployment
+
+Deployment configs are included for **Render** (`render.yaml`), **Railway** (`railway.json`), and **Docker Compose** (`docker-compose.yml`):
+
+- Single-container (Render / Railway): uses `Dockerfile.allinone` + `scripts/docker_entrypoint.sh` to auto-import/activate n8n workflows and run all 4 services.
+- Multi-container (local / VPS): `docker compose up --build -d`.
+- Full step-by-step guide: see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+---
+
 ## 🧪 Running Live Evidence Demos
 
 ```bash
