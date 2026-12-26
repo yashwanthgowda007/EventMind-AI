@@ -13,7 +13,13 @@
 ![n8n](https://img.shields.io/badge/n8n-Automation-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Streamlit_Cloud-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://eventmind-ai-3jkte9qiow6ihd4iht46hx.streamlit.app/)
+
+**🌐 Live App:** https://eventmind-ai-3jkte9qiow6ihd4iht46hx.streamlit.app/
+
 </div>
+
+> **Live Deployment Note:** The Streamlit Community Cloud URL above hosts the interactive **Streamlit UI (`app/ui.py`) + ChromaDB RAG + SQLite + LangGraph workflow**. Because Streamlit Community Cloud runs a single Python process, the separate `a2a_server.py` (`:9100`), `n8n` (`:5678`), and local Ollama LLM are shown as offline unless connected to cloud-hosted endpoints and an API key (`GEMINI_API_KEY` or `GROQ_API_KEY`) via **Streamlit Secrets**. For the full 4-service stack, use [`scripts/start_all.sh`](scripts/start_all.sh) locally or [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) (Docker / Render / Railway).
 
 > **Disclaimer:** The three policy, venue, and cost catalogue PDFs inside [`documents/`](documents/) are clearly labeled **SAMPLE COLLEGE DOCUMENTS** created exclusively for academic demonstration. They do not represent official policies of any real institution.
 
