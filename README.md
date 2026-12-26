@@ -1,78 +1,166 @@
-# 🎓 College Event Planning Assistant
+<div align="center">
 
-**Assignment:** Multi-Agent Systems with RAG  
-A clean, beginner-friendly, end-to-end **College Event Planning Assistant** combining **CrewAI**, **LangGraph**, **real A2A Protocol (`a2a-sdk`)**, **ChromaDB RAG**, **n8n automation**, **SQLite**, **Streamlit**, and a **local Ollama / configurable free-tier LLM**.
+# 🎓 EventMind-AI
+### College Event Planning Assistant — Multi-Agent Systems with RAG
 
-> **Disclaimer:** The three policy/venue/cost PDFs in `documents/` are clearly labeled **SAMPLE COLLEGE DOCUMENTS** created solely for this academic demonstration.
+*A clean, beginner-friendly, end-to-end engineering assignment built with **CrewAI**, **LangGraph**, **real A2A Protocol (`a2a-sdk`)**, **ChromaDB RAG**, **n8n Automation**, **SQLite**, and **Streamlit**.*
 
----
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![CrewAI](https://img.shields.io/badge/CrewAI-1.15-FF6B35?style=for-the-badge)
+![LangGraph](https://img.shields.io/badge/LangGraph-1.3-1C3C3C?style=for-the-badge)
+![A2A Protocol](https://img.shields.io/badge/A2A_Protocol-v1.0_(a2a--sdk)-4285F4?style=for-the-badge)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-RAG-6366F1?style=for-the-badge)
+![n8n](https://img.shields.io/badge/n8n-Automation-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
-## ✨ Features & Mandatory Integrations
+</div>
 
-- **Three Distinct Agents:**
-  1. **Event Planner Agent** *(CrewAI)* — understands requirements, suggests venues, activities, and schedules.
-  2. **Budget Reviewer Agent** *(CrewAI)* — collaborates using the Planner's output (`context=[plan_task]`), calculates exact INR costs from the Event Cost Catalogue, and recommends approved low-cost alternatives.
-  3. **Policy Reviewer Agent** *(Separate OS process via official `a2a-sdk` v1.4 JSON-RPC)* — exposes an A2A Agent Card at `/.well-known/agent-card.json`, retrieves policy excerpts via ChromaDB, audits guidelines/venue rules, and returns structured compliance reports over A2A.
-- **Real RAG with Citations (`app/rag.py`):**
-  - Paginated PDFs generated from Markdown sources so citations include exact **Document Name, Page Number, and Section**.
-  - Persistent ChromaDB vector store with local ONNX `all-MiniLM-L6-v2` embeddings.
-  - Missing-evidence detection (e.g., *drone show*, *live cooking*, *VR headsets*, *low similarity*) automatically escalates to faculty instead of inventing rules or prices.
-- **Automatic Conflict Detection & Resolution:**
-  - Capacity exceeded → reallocates to a suitable venue.
-  - Over budget → applies approved low-cost catalogue substitutions.
-  - Curfew violation → adjusts end time within campus curfew.
-  - Unresolvable/prohibited/undocumented → escalates to faculty.
-- **LangGraph Workflow with SQLite Checkpointing (`app/workflow.py`):**
-  - Conditional routing for conflicts, revisions, approvals, and rejections.
-  - Human-in-the-loop pause (`interrupt()`) saved in `data/langgraph_checkpoints.db` so execution resumes cleanly after a genuine faculty decision.
-- **n8n Automation & Verified Email (`n8n/*.json`):**
-  - Three exported workflows: Event Request Intake, Faculty Decision Recording, and Approved Proposal Email Delivery.
-  - Real SMTP delivery + **IMAP inbox receipt verification** (`app/n8n_client.py`). Never fabricates delivery or receipt.
-- **Streamlit UI (`app/ui.py`):**
-  - 6 pages: Dashboard, Create Event Request, Agent Activity (with live A2A wire traces), Generated Proposal, Faculty Approval, and Request History.
+> **Disclaimer:** The three policy, venue, and cost catalogue PDFs inside [`documents/`](documents/) are clearly labeled **SAMPLE COLLEGE DOCUMENTS** created exclusively for academic demonstration. They do not represent official policies of any real institution.
 
 ---
 
-## 📁 Project Structure
+## 📌 Overview
 
+**EventMind-AI** helps student organizers and faculty coordinators plan, audit, resolve conflicts for, approve, and distribute college event proposals automatically — **without fabricating rules, prices, approvals, or email receipts**.
+
+Users enter event details *(name, type, date/time, participants, budget, preferred venue, requirements)* and the system generates a cited proposal including:
+- Suitable venue recommendation (capacity & noise compliant)
+- Time-slot schedule (with setup/cleanup buffers & campus curfew check)
+- Grounded INR expense breakdown with 10% contingency reserve
+- Mandatory permissions checklist & approval tier (Tier 1 / 2 / 3)
+- Policy compliance report from a **remote Policy Reviewer Agent over real A2A JSON-RPC**
+- Automatic conflict detection & resolution (or escalation to faculty when unresolvable / missing evidence)
+- Genuine **Human-in-the-Loop (HITL) Faculty Approval** saved in SQLite checkpoints before real SMTP email delivery via **n8n**
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart TB
+    User["Student / Faculty User"] --> UI["Streamlit UI<br/>(Port 8501 · 6 Pages)"]
+    UI -->|"Submit Request"| N8N_In["n8n Intake Webhook<br/>(Port 5678)"]
+    N8N_In -->|"Register & Trigger"| API["FastAPI Bridge<br/>(Port 8502)"]
+    API --> LG["LangGraph Orchestrator<br/>(StateGraph + SqliteSaver)"]
+    UI -.->|"Direct Run / HITL Resume"| LG
+
+    subgraph Persistence["Persistence & Knowledge Layer"]
+        DB[("SQLite DB<br/>Requests · Proposals · Logs<br/>A2A Traces · Decisions · Emails")]
+        CKPT[("SQLite Checkpointer<br/>HITL Pause / Resume State")]
+        CHROMA[("ChromaDB Vector Store<br/>ONNX all-MiniLM-L6-v2<br/>3 Sample College PDFs")]
+    end
+
+    LG --> DB
+    LG --> CKPT
+    LG --> CHROMA
+
+    subgraph Crew["CrewAI Multi-Agent Collaboration"]
+        Planner["Event Planner Agent"]
+        Budget["Budget Reviewer Agent<br/>(context=[plan_task])"]
+        Planner --> Budget
+    end
+
+    LG --> Crew
+    Crew --> LLM["Configurable LLM<br/>Ollama (qwen2.5:1.5b)<br/>or Gemini / Groq / OpenAI"]
+
+    subgraph A2A["Separate OS Process (Port 9100)"]
+        Policy["Policy Reviewer Agent<br/>a2a-sdk v1.4 JSON-RPC Server<br/>/.well-known/agent-card.json"]
+        Policy --> CHROMA
+        Policy --> LLM
+    end
+
+    LG -->|"Real A2A Protocol<br/>AgentCard + SendMessage"| Policy
+    LG -->|"interrupt()"| Faculty["Faculty Coordinator<br/>(Approve / Revise / Reject)"]
+    Faculty --> UI
+    LG --> N8N_Dec["n8n Decision Webhook"]
+    LG -->|"If APPROVED"| N8N_Mail["n8n SMTP Email Workflow"]
+    N8N_Mail -->|"Real SMTP + IMAP Check"| Inbox["Configured Test Inbox"]
 ```
-college-event-planner/
-├── app/
-│   ├── config.py          # Environment config (.env)
-│   ├── db.py              # SQLite persistence layer
-│   ├── llm_factory.py     # Ollama / Gemini / Groq / OpenAI factory
-│   ├── rag.py             # ChromaDB PDF ingestion, retrieval, citations
-│   ├── domain_rules.py    # Exact sample catalogue tables & safety checks
-│   ├── agents.py          # CrewAI Event Planner & Budget Reviewer crew
-│   ├── a2a_server.py      # Standalone A2A Policy Reviewer server (port 9100)
-│   ├── a2a_client.py      # Real a2a-sdk JSON-RPC client + wire tracer
-│   ├── workflow.py        # LangGraph StateGraph + SqliteSaver HITL
-│   ├── n8n_client.py      # n8n webhook client + IMAP receipt verifier
-│   ├── api.py             # FastAPI bridge for n8n (port 8502)
-│   └── ui.py              # Streamlit 6-page web app (port 8501)
-├── documents/             # 3 sample college docs (MD + generated PDFs)
-├── n8n/                   # Exported n8n workflow JSONs
-├── docs/
-│   ├── ARCHITECTURE.md    # Mermaid architecture diagram
-│   ├── WORKFLOW.md        # Mermaid LangGraph workflow diagram
-│   └── evidence/          # Captured real integration evidence JSONs
-├── scripts/
-│   ├── generate_sample_pdfs.py
-│   ├── start_all.sh
-│   └── run_evidence_demos.py
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
+
+Detailed diagrams: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/WORKFLOW.md`](docs/WORKFLOW.md)
+
+---
+
+## 🔄 LangGraph Workflow
+
+```mermaid
+flowchart TD
+    S(["Event Request"]) --> DR["document_retrieval<br/>(ChromaDB RAG)"]
+    DR --> EP["event_planner<br/>(CrewAI)"]
+    EP --> BR["budget_reviewer<br/>(CrewAI)"]
+    BR --> PR["policy_reviewer_a2a<br/>(Remote A2A JSON-RPC)"]
+    PR --> C1{"Budget or<br/>policy conflict?"}
+    C1 -->|"Yes"| CR["conflict_resolution<br/>(Venue · Budget · Curfew · Escalation)"]
+    C1 -->|"No"| FP["final_proposal<br/>(Saved to SQLite)"]
+    CR --> FP
+    FP --> FA["faculty_approval<br/>(HITL interrupt() Checkpoint)"]
+    FA --> C2{"Faculty Decision?"}
+    C2 -->|"APPROVED"| EM["email_delivery<br/>(n8n SMTP + IMAP Receipt Check)"]
+    C2 -->|"REVISION_REQUESTED"| EP
+    C2 -->|"REJECTED"| RE["rejected_end<br/>(Email Skipped)"]
+    EM --> E(["END"])
+    RE --> E
 ```
 
 ---
 
-## ⚙️ Installation & Setup
+## 🤖 Three Distinct Agents
 
-### 1. Python Environment
+| Agent | Framework / Process | Role & Responsibilities |
+| :--- | :--- | :--- |
+| **Event Planner Agent** | CrewAI (`app/agents.py`) | Interprets event requirements, proposes venues, activities, and schedules using retrieved RAG excerpts. |
+| **Budget Reviewer Agent** | CrewAI (`app/agents.py`, `context=[plan_task]`) | Collaborates on the planner's draft, computes exact INR expenses from the Event Cost Catalogue, adds 10% contingency, and suggests approved low-cost substitutions when over budget. |
+| **Policy Reviewer Agent** | **Separate OS process** via official **`a2a-sdk` v1.4** (`app/a2a_server.py`, port `9100`) | Exposes an A2A Agent Card (`/.well-known/agent-card.json`) and JSON-RPC endpoint, retrieves policy passages from ChromaDB, audits capacity/curfews/prohibited items/permissions, and escalates undocumented activities. |
+
+---
+
+## 📚 RAG Implementation & Sample Documents
+
+Three clearly labeled **SAMPLE COLLEGE DOCUMENTS** (Markdown sources + generated multi-page PDFs) are ingested page-by-page using `pypdf`, chunked by section heading, embedded locally with ChromaDB's ONNX `all-MiniLM-L6-v2` model, and stored persistently:
+
+| Sample Document | PDF File | Key Content |
+| :--- | :--- | :--- |
+| **College Event Guidelines (2026–2027)** | [`College_Event_Guidelines_2026_27.pdf`](documents/College_Event_Guidelines_2026_27.pdf) | Approval tiers, advance notice, curfews, fire/security/medical rules, prohibited items, permissions, escalation rules |
+| **Venue Rules and Capacity (2026–2027)** | [`Venue_Rules_and_Capacity_2026_27.pdf`](documents/Venue_Rules_and_Capacity_2026_27.pdf) | 7 campus venues (capacities 50–800), acoustic & weather-backup rules, accessibility, prohibited equipment |
+| **Event Cost Catalogue (2026–2027)** | [`Event_Cost_Catalogue_2026_27.pdf`](documents/Event_Cost_Catalogue_2026_27.pdf) | Internal venue rates, AV/stage/decor, catering, security, certificates, approved low-cost alternatives |
+
+- Every recommendation cites **`[Document Name, Page X, Section Y]`**.
+- Missing evidence (e.g., *drone shows, live cooking, VR headsets*, or low retrieval similarity `< 0.20`) triggers **mandatory escalation to faculty** instead of fabricating rules or prices.
+
+---
+
+## ✅ Verified Integration Evidence
+
+Real outputs captured from live runs are committed under [`docs/evidence/`](docs/evidence/):
+
+| Requirement | Evidence File | Verified Result |
+| :--- | :--- | :--- |
+| **RAG Citations & Escalation** | [`rag_citations.json`](docs/evidence/rag_citations.json) | 26 chunks indexed across 3 sample PDFs; `drone` / `aerial` flagged as missing evidence |
+| **Real A2A Communication** | [`a2a_communication.json`](docs/evidence/a2a_communication.json) | Official `a2a-sdk` v1.4 Agent Card discovery + JSON-RPC `SendMessage` wire traces (`:9100`) |
+| **Conflict Resolution** | [`conflict_resolution_demo.json`](docs/evidence/conflict_resolution_demo.json) | `EVT-F762319A`: `CS Seminar Hall` → `Basketball Court Arena`, `22:30` → `21:00`, `₹1,33,650` → `₹54,670` *(saved ₹78,980)*; `EVT-58142E3E` escalated for `fog machine` + `drone` |
+| **Faculty Approval & Rejection** | [`faculty_approval_rejection_demo.json`](docs/evidence/faculty_approval_rejection_demo.json) | SQLite checkpoint paused (`has_interrupt: true`); `EVT-58142E3E` rejected (no email); `EVT-259AB817` approved via n8n |
+| **Real Email + IMAP Receipt** | [`email_delivery_evidence.json`](docs/evidence/email_delivery_evidence.json) | Sent via n8n SMTP node and verified by polling `imap.ethereal.email:993` (`verified: true`, matching `Message-ID`) |
+| **Live CrewAI + Local LLM** | [`live_llm_agent_outputs.json`](docs/evidence/live_llm_agent_outputs.json) | Actual outputs from local Ollama `qwen2.5:1.5b` across Planner, Budget Reviewer, and remote A2A Policy Reviewer |
+
+---
+
+## 🖥️ Streamlit Interface (6 Pages)
+
+1. **Dashboard** — Live metrics, service health indicators (A2A, n8n, LLM), recent requests, sample PDFs
+2. **Create Event Request** — Full input form + 3 one-click viva demo presets (Compliant, Conflict Resolution, Escalation)
+3. **Agent Activity** — Step-by-step execution logs + expandable live **A2A JSON-RPC wire traces**
+4. **Generated Proposal** — Venue, schedule, INR expense table, permissions, conflicts/resolutions, citations, Markdown download
+5. **Faculty Approval** — Genuine HITL panel (**Approve**, **Request Revision**, **Reject**) resuming persisted LangGraph SQLite checkpoints
+6. **Request History** — Audit log of all requests, faculty decisions, and verified email deliveries
+
+---
+
+## ⚙️ Quick Start (Local)
+
+### 1. Clone & Install
 ```bash
-cd college-event-planner
+git clone https://github.com/yashwanthgowda007/EventMind-AI.git
+cd EventMind-AI
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -81,89 +169,99 @@ pip install -r requirements.txt
 ### 2. Configure Environment
 ```bash
 cp .env.example .env
-# Edit .env to configure your LLM provider (defaults to local Ollama phi3:latest)
-# and your SMTP/IMAP test inbox credentials.
 ```
+Supported `LLM_PROVIDER` values in `.env`:
+- `ollama` *(default, free & local)* — e.g. `ollama pull qwen2.5:1.5b` (fast on CPU) or `phi3:latest`
+- `gemini` *(free tier)* — set `GEMINI_API_KEY`
+- `groq` *(free tier)* — set `GROQ_API_KEY`
+- `openai` — set `OPENAI_API_KEY`
 
-Supported `LLM_PROVIDER` values:
-- `ollama` (default, free & local — e.g. `ollama pull qwen2.5:1.5b` for fast CPU speed, or `phi3:latest`)
-- `gemini` (free tier — set `GEMINI_API_KEY`)
-- `groq` (free tier — set `GROQ_API_KEY`)
-- `openai` (set `OPENAI_API_KEY`)
+For real email delivery & inbox verification, configure `SMTP_*`, `IMAP_*`, and `TEST_INBOX_EMAIL` (works with Ethereal Email, Mailtrap, or a Gmail App Password).
 
-### 3. Generate Sample PDFs
+### 3. Generate Sample PDFs & Launch All Services
 ```bash
 python scripts/generate_sample_pdfs.py
-```
-
-### 4. Set Up n8n Workflows
-```bash
-# Install n8n (Node 20+ required)
-npm install -g n8n
-n8n start
-```
-In the n8n UI (`http://127.0.0.1:5678`):
-1. Import all three JSON files from `n8n/`:
-   - `event_request_intake.json`
-   - `record_faculty_decision.json`
-   - `proposal_approval_email.json`
-2. Create an SMTP credential named **College Event SMTP** with your real test inbox (e.g., Gmail App Password, Mailtrap, or Ethereal Email).
-3. Activate all three workflows.
-
----
-
-## ▶️ Running the Application
-
-Option A — One-command launcher (starts A2A Server, FastAPI Bridge, and Streamlit):
-```bash
 ./scripts/start_all.sh
 ```
-
-Option B — Separate terminals (great for viva demonstration!):
+Or start each component in its own terminal *(great for viva demos!)*:
 ```bash
-# Terminal 1: Remote Policy Reviewer Agent (A2A Server)
-source .venv/bin/activate
-python -m app.a2a_server
-
-# Terminal 2: FastAPI Bridge (for n8n)
-source .venv/bin/activate
-python -m app.api
-
-# Terminal 3: n8n Automation Server
-n8n start
-
-# Terminal 4: Streamlit UI
-source .venv/bin/activate
-streamlit run app/ui.py --server.port 8501
+python -m app.a2a_server                      # Terminal 1: A2A Policy Reviewer (:9100)
+python -m app.api                             # Terminal 2: FastAPI Bridge (:8502)
+N8N_USER_FOLDER="$PWD/.n8n" n8n start         # Terminal 3: n8n Automation (:5678)
+streamlit run app/ui.py --server.port 8501    # Terminal 4: Streamlit UI (:8501)
 ```
 
-Open **`http://127.0.0.1:8501`** in your browser.  
-Verify A2A Agent Card at **`http://127.0.0.1:9100/.well-known/agent-card.json`**.
+### 4. Import n8n Workflows *(one-time)*
+Open http://127.0.0.1:5678, import all 3 JSON files from [`n8n/`](n8n/):
+- `event_request_intake.json`
+- `record_faculty_decision.json`
+- `proposal_approval_email.json`
+
+Create an SMTP credential named **`College Event SMTP`** and activate all three workflows.
+
+### 5. Run End-to-End Evidence Script
+```bash
+python scripts/run_evidence_demos.py
+```
 
 ---
 
 ## ☁️ Cloud & Docker Deployment
 
-Deployment configs are included for **Render** (`render.yaml`), **Railway** (`railway.json`), and **Docker Compose** (`docker-compose.yml`):
+Deployment configurations are included for **Render**, **Railway**, and **Docker Compose**:
 
-- Single-container (Render / Railway): uses `Dockerfile.allinone` + `scripts/docker_entrypoint.sh` to auto-import/activate n8n workflows and run all 4 services.
-- Multi-container (local / VPS): `docker compose up --build -d`.
-- Full step-by-step guide: see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+- **Render Blueprint:** [`render.yaml`](render.yaml) + [`Dockerfile.allinone`](Dockerfile.allinone)
+- **Railway:** [`railway.json`](railway.json) + [`Dockerfile.allinone`](Dockerfile.allinone)
+- **Docker Compose:** [`docker-compose.yml`](docker-compose.yml) + [`Dockerfile`](Dockerfile)
+
+See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for complete setup steps. *(Use `LLM_PROVIDER=gemini` or `groq` in cloud deployments since free containers don't run local Ollama.)*
 
 ---
 
-## 🧪 Running Live Evidence Demos
+## 📁 Project Structure
 
-```bash
-source .venv/bin/activate
-python scripts/run_evidence_demos.py
+```text
+EventMind-AI/
+├── app/
+│   ├── config.py             # Environment config (.env loader)
+│   ├── db.py                 # SQLite persistence layer
+│   ├── llm_factory.py        # Ollama / Gemini / Groq / OpenAI factory
+│   ├── rag.py                # ChromaDB PDF ingestion, retrieval & citations
+│   ├── domain_rules.py       # Exact sample catalogue tables & compliance checks
+│   ├── agents.py             # CrewAI Event Planner & Budget Reviewer crew
+│   ├── a2a_server.py         # Remote Policy Reviewer (a2a-sdk v1.4, port 9100)
+│   ├── a2a_client.py         # Official A2A JSON-RPC client & wire tracer
+│   ├── workflow.py           # LangGraph StateGraph + SqliteSaver HITL
+│   ├── n8n_client.py         # n8n webhook client & IMAP receipt verifier
+│   ├── api.py                # FastAPI bridge for n8n (port 8502)
+│   └── ui.py                 # 6-page Streamlit web interface (port 8501)
+├── documents/                # 3 sample college documents (MD + generated PDFs)
+├── n8n/                      # 3 exported n8n workflow JSON files
+├── docs/
+│   ├── ARCHITECTURE.md       # System architecture diagram & summary
+│   ├── WORKFLOW.md           # LangGraph state machine diagram
+│   ├── DEPLOYMENT.md         # Render, Railway & Docker Compose guide
+│   └── evidence/             # Live verified integration evidence JSONs
+├── scripts/
+│   ├── generate_sample_pdfs.py
+│   ├── start_all.sh
+│   ├── docker_entrypoint.sh
+│   └── run_evidence_demos.py
+├── Dockerfile                # Multi-container Python image
+├── Dockerfile.allinone       # Single-container image (Python + Node + n8n)
+├── docker-compose.yml
+├── render.yaml
+├── railway.json
+├── .env.example
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-All real outputs (A2A wire traces, RAG citations, conflict resolution, faculty approval/rejection, and email delivery + IMAP receipt verification) are saved under `docs/evidence/`.
-
 ---
 
-## 🔒 Security Notes
-- Never commit `.env`, API keys, or SMTP passwords.
-- `.gitignore` excludes `.env`, `data/`, `logs/`, `*.db`, and `.n8n/`.
-- All proposals require explicit **human faculty approval** before email delivery.
+## 🔒 Security & Integrity Notes
+
+- `.env`, API keys, SMTP/IMAP passwords, `data/`, `logs/`, and `.n8n/` are excluded via [`.gitignore`](.gitignore) and [`.dockerignore`](.dockerignore).
+- No proposal is ever auto-approved — faculty approval is enforced by LangGraph's `interrupt()` + SQLite checkpoint.
+- Email delivery is verified by checking the actual destination inbox over IMAP rather than trusting SMTP send-node status alone.
