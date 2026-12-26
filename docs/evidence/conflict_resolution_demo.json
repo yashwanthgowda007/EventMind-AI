@@ -1,0 +1,103 @@
+{
+  "auto_resolved_case": {
+    "request_id": "EVT-F762319A",
+    "original_preferred_venue": "CS Seminar Hall",
+    "resolved_venue": "Basketball Court Arena",
+    "available_budget_inr": 60000.0,
+    "resolved_grand_total_inr": 54670.0,
+    "conflicts": [
+      {
+        "type": "CAPACITY_EXCEEDED",
+        "severity": "HIGH",
+        "issue": "CS Seminar Hall max capacity is 80, but 220 participants requested.",
+        "suggestion": "Move to a venue with rated capacity ≥ participant count.",
+        "citation": "Venue Rules & Capacity [SAMPLE], Page 1, Section 1.1 & Page 3, Section 3.3"
+      },
+      {
+        "type": "CURFEW_VIOLATION",
+        "severity": "HIGH",
+        "issue": "End time 22:30 exceeds the 09:00 PM weekday campus curfew.",
+        "suggestion": "Adjust event end time to 21:00 or obtain special Dean & Chief Proctor permission.",
+        "citation": "College Event Guidelines [SAMPLE], Page 1, Section 1.3"
+      },
+      {
+        "type": "BUDGET_EXCEEDED",
+        "severity": "HIGH",
+        "issue": "Estimated grand total ₹133,650.00 exceeds available budget ₹60,000.00 by ₹73,650.00.",
+        "suggestion": "Apply approved low-cost alternatives from Event Cost Catalogue Section 3.2.",
+        "citation": "Event Cost Catalogue [SAMPLE], Page 3, Section 3.2"
+      }
+    ],
+    "resolutions": [
+      {
+        "action": "Venue Reallocated",
+        "detail": "Switched from 'CS Seminar Hall' to 'Basketball Court Arena' (capacity 400, internal fee ₹7,500) per Venue Rules Page 1–2 & Cost Catalogue Section 1.1."
+      },
+      {
+        "action": "Schedule Adjusted to Curfew",
+        "detail": "Recommended adjusting event end time from 22:30 to 21:00 (or 22:00 on weekends) per College Event Guidelines Page 1, Section 1.3."
+      },
+      {
+        "action": "Cost Catalogue Optimization",
+        "detail": "Applied approved low-cost substitutions (Basic PA, Student Media Club, Standard Snack Box, Digital Certificates, Standard Decor). New Grand Total: ₹54,670.00 (saved ₹78,980.00)."
+      }
+    ],
+    "needs_escalation": false,
+    "a2a_task_id": "88b23c48-6c24-4826-ae64-56f6984a1995"
+  },
+  "escalated_unresolvable_case": {
+    "request_id": "EVT-58142E3E",
+    "conflicts": [
+      {
+        "type": "PROHIBITED_ITEM",
+        "severity": "CRITICAL",
+        "issue": "Fog machines are strictly prohibited indoors (Venue Rules, Page 3, Section 3.2; Guidelines, Page 2, Section 2.2).",
+        "suggestion": "Remove 'fog machine' from the event plan or seek explicit written Principal exemption.",
+        "citation": "College Event Guidelines [SAMPLE], Page 2, Section 2.2"
+      },
+      {
+        "type": "INSUFFICIENT_EVIDENCE",
+        "severity": "CRITICAL",
+        "issue": "Requirement mentions 'drone', which is NOT covered or priced in the sample college documents (Guidelines, Page 3, Section 3.2; Cost Catalogue, Page 1, Section 1.2). Escalate to faculty.",
+        "suggestion": "Do not assume rules or prices. Escalate to Faculty Coordinator / Dean for manual decision.",
+        "citation": "College Event Guidelines [SAMPLE], Page 3, Section 3.2"
+      },
+      {
+        "type": "INSUFFICIENT_EVIDENCE",
+        "severity": "CRITICAL",
+        "issue": "Requirement mentions 'aerial', which is NOT covered or priced in the sample college documents (Guidelines, Page 3, Section 3.2; Cost Catalogue, Page 1, Section 1.2). Escalate to faculty.",
+        "suggestion": "Do not assume rules or prices. Escalate to Faculty Coordinator / Dean for manual decision.",
+        "citation": "College Event Guidelines [SAMPLE], Page 3, Section 3.2"
+      },
+      {
+        "type": "BUDGET_EXCEEDED",
+        "severity": "HIGH",
+        "issue": "Estimated grand total ₹69,630.00 exceeds available budget ₹45,000.00 by ₹24,630.00.",
+        "suggestion": "Apply approved low-cost alternatives from Event Cost Catalogue Section 3.2.",
+        "citation": "Event Cost Catalogue [SAMPLE], Page 3, Section 3.2"
+      }
+    ],
+    "resolutions": [
+      {
+        "action": "Lower-Cost Venue Substitution",
+        "detail": "Switched from 'Amphitheatre' (₹8,000) to 'Basketball Court Arena' (₹7,500) per Cost Catalogue Section 3.2."
+      },
+      {
+        "action": "Cost Catalogue Optimization",
+        "detail": "Applied approved low-cost substitutions (Basic PA, Student Media Club, Standard Snack Box, Digital Certificates, Standard Decor). New Grand Total: ₹55,330.00 (saved ₹14,300.00)."
+      },
+      {
+        "action": "Prohibited Item Flagged",
+        "detail": "Requested prohibited item(s) must be removed or formally exempted by the Principal before approval."
+      }
+    ],
+    "needs_escalation": true,
+    "escalation_reasons": [
+      "Even after catalogue optimizations, minimum compliant total (₹55,330.00) exceeds available budget (₹45,000.00).",
+      "PROHIBITED_ITEM: Fog machines are strictly prohibited indoors (Venue Rules, Page 3, Section 3.2; Guidelines, Page 2, Section 2.2).",
+      "INSUFFICIENT_EVIDENCE: Requirement mentions 'drone', which is NOT covered or priced in the sample college documents (Guidelines, Page 3, Section 3.2; Cost Catalogue, Page 1, Section 1.2). Escalate to faculty.",
+      "INSUFFICIENT_EVIDENCE: Requirement mentions 'aerial', which is NOT covered or priced in the sample college documents (Guidelines, Page 3, Section 3.2; Cost Catalogue, Page 1, Section 1.2). Escalate to faculty."
+    ],
+    "a2a_task_id": "fd7c8458-1c1b-4f1b-a7b7-aae7c76ea641"
+  }
+}

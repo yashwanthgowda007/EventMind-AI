@@ -1,0 +1,47 @@
+{
+  "n8n_online": true,
+  "configured_test_inbox": "koqeltvoi6xxqdgo@ethereal.email",
+  "note": "Real SMTP delivery via n8n emailSend node to Ethereal test inbox, genuinely verified by connecting over IMAP.",
+  "deliveries": [
+    {
+      "id": 1,
+      "request_id": "EVT-259AB817",
+      "proposal_id": "PROP-259AB817-V1",
+      "recipient_email": "koqeltvoi6xxqdgo@ethereal.email",
+      "subject": "[APPROVED] College Event Proposal: AI & RAG Hands-On Workshop (Approval Demo) (EVT-259AB817)",
+      "n8n_status": "SENT_VIA_N8N",
+      "smtp_message_id": "<e879b4ea-dba6-7484-9db7-4d72a27cf831@college.edu>",
+      "receipt_verified": 1,
+      "verification_method": "IMAP (imap.ethereal.email)",
+      "verification_details": "Matched message in imap.ethereal.email INBOX for user koqeltvoi6xxqdgo@ethereal.email.",
+      "sent_at": "2026-12-26T19:03:49+00:00"
+    }
+  ],
+  "last_email_result": {
+    "n8n": {
+      "ok": true,
+      "status_code": 200,
+      "webhook_url": "http://127.0.0.1:5678/webhook/proposal-approval-email",
+      "response": {
+        "ok": true,
+        "n8n_workflow": "proposal_approval_email",
+        "messageId": "<e879b4ea-dba6-7484-9db7-4d72a27cf831@college.edu>",
+        "accepted": [
+          "koqeltvoi6xxqdgo@ethereal.email"
+        ]
+      }
+    },
+    "receipt": {
+      "verified": true,
+      "method": "IMAP (imap.ethereal.email)",
+      "subject": "[APPROVED] College Event Proposal: AI & RAG Hands-On Workshop\r\n (Approval Demo) (EVT-259AB817)",
+      "from": "event-assistant@college.edu",
+      "to": "koqeltvoi6xxqdgo@ethereal.email",
+      "date": "Sat, 26 Dec 2026 19:03:41 +0000",
+      "message_id": "<e879b4ea-dba6-7484-9db7-4d72a27cf831@college.edu>",
+      "details": "Matched message in imap.ethereal.email INBOX for user koqeltvoi6xxqdgo@ethereal.email."
+    },
+    "recipient": "koqeltvoi6xxqdgo@ethereal.email",
+    "subject": "[APPROVED] College Event Proposal: AI & RAG Hands-On Workshop (Approval Demo) (EVT-259AB817)"
+  }
+}

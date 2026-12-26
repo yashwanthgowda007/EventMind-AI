@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & local config
+.env
+*.pem
+*.key
+
+# Runtime data (SQLite DBs, ChromaDB vector store, logs)
+data/
+logs/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Node / n8n local runtime
+node_modules/
+.n8n/
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/

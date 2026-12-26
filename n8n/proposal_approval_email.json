@@ -1,0 +1,143 @@
+{
+  "name": "College Event Assistant - 3. Approved Proposal Email Delivery",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proposal-approval-email",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "email-webhook-01",
+      "name": "Approval Email Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "proposal-approval-email"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-recipient",
+              "leftValue": "={{ ($json.body || $json).recipient_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "email-if-02",
+      "name": "Has Valid Recipient?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "event-assistant@college.edu",
+        "toEmail": "={{ ($json.body || $json).recipient_email }}",
+        "subject": "={{ ($json.body || $json).subject }}",
+        "text": "={{ 'APPROVED COLLEGE EVENT PROPOSAL\\n\\nRequest ID: ' + ($json.body || $json).request_id + '\\nProposal ID: ' + ($json.body || $json).proposal_id + '\\nEvent: ' + ($json.body || $json).event_name + '\\nDate: ' + ($json.body || $json).event_date + '\\nRecommended Venue: ' + ($json.body || $json).recommended_venue + '\\nGrand Total: INR ' + ($json.body || $json).grand_total + '\\nApproved By: ' + ($json.body || $json).faculty_name + '\\nFaculty Comments: ' + ($json.body || $json).faculty_comments + '\\n\\n--- FULL PROPOSAL ---\\n\\n' + ($json.body || $json).proposal_markdown }}",
+        "options": {}
+      },
+      "id": "email-send-03",
+      "name": "Send Approved Proposal Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [700, 220],
+      "credentials": {
+        "smtp": {
+          "id": "smtp-college-events",
+          "name": "College Event SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, n8n_workflow: 'proposal_approval_email', messageId: $json.messageId || '', accepted: $json.accepted || [] }) }}",
+        "options": {}
+      },
+      "id": "email-respond-ok-04",
+      "name": "Respond Email Sent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Missing recipient_email in payload' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "email-respond-err-05",
+      "name": "Respond Missing Recipient",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [700, 420]
+    }
+  ],
+  "connections": {
+    "Approval Email Webhook": {
+      "main": [
+        [
+          {
+            "node": "Has Valid Recipient?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Valid Recipient?": {
+      "main": [
+        [
+          {
+            "node": "Send Approved Proposal Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Missing Recipient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approved Proposal Email": {
+      "main": [
+        [
+          {
+            "node": "Respond Email Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Sends faculty-approved event proposals via real SMTP email. Replace the SMTP credential in n8n UI with your Gmail App Password, Mailtrap, or Ethereal SMTP account."
+  }
+}

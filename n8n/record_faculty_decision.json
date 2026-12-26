@@ -1,0 +1,72 @@
+{
+  "name": "College Event Assistant - 2. Record Faculty Decision",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "record-faculty-decision",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "decision-webhook-01",
+      "name": "Faculty Decision Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "record-faculty-decision"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.body || $input.first().json;\nreturn [{\n  json: {\n    n8n_workflow: 'record_faculty_decision',\n    recorded: true,\n    request_id: data.request_id || '',\n    proposal_id: data.proposal_id || '',\n    event_name: data.event_name || '',\n    decision: (data.decision || '').toUpperCase(),\n    faculty_name: data.faculty_name || '',\n    comments: data.comments || '',\n    recorded_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "decision-format-02",
+      "name": "Format Decision Audit Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "decision-respond-03",
+      "name": "Respond Decision Recorded",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Faculty Decision Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Decision Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Decision Audit Record": {
+      "main": [
+        [
+          {
+            "node": "Respond Decision Recorded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Records faculty approval, rejection, or revision decisions with audit timestamps."
+  }
+}

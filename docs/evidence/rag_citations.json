@@ -1,0 +1,81 @@
+{
+  "note": "Real ChromaDB ONNX all-MiniLM-L6-v2 retrieval over the 3 sample college PDFs.",
+  "top_similarity": 0.574,
+  "citations": [
+    {
+      "document_name": "College Event Guidelines (2026–2027) [SAMPLE]",
+      "source_file": "College_Event_Guidelines_2026_27.pdf",
+      "page": 2,
+      "section": "Section 2.2: Prohibited Items and Conduct",
+      "citation": "College Event Guidelines (2026–2027) [SAMPLE], Page 2, Section 2.2: Prohibited Items and Conduct",
+      "similarity": 0.503
+    },
+    {
+      "document_name": "College Event Guidelines (2026–2027) [SAMPLE]",
+      "source_file": "College_Event_Guidelines_2026_27.pdf",
+      "page": 3,
+      "section": "Section 3.3: Conflict Resolution Principles",
+      "citation": "College Event Guidelines (2026–2027) [SAMPLE], Page 3, Section 3.3: Conflict Resolution Principles",
+      "similarity": 0.498
+    },
+    {
+      "document_name": "College Event Guidelines (2026–2027) [SAMPLE]",
+      "source_file": "College_Event_Guidelines_2026_27.pdf",
+      "page": 2,
+      "section": "Section 2.3: Permissions Checklist",
+      "citation": "College Event Guidelines (2026–2027) [SAMPLE], Page 2, Section 2.3: Permissions Checklist",
+      "similarity": 0.486
+    },
+    {
+      "document_name": "Venue Rules and Capacity Catalogue (2026–2027) [SAMPLE]",
+      "source_file": "Venue_Rules_and_Capacity_2026_27.pdf",
+      "page": 1,
+      "section": "Section 1.3: Choosing the Right Small/Medium Venue",
+      "citation": "Venue Rules and Capacity Catalogue (2026–2027) [SAMPLE], Page 1, Section 1.3: Choosing the Right Small/Medium Venue",
+      "similarity": 0.821
+    },
+    {
+      "document_name": "Venue Rules and Capacity Catalogue (2026–2027) [SAMPLE]",
+      "source_file": "Venue_Rules_and_Capacity_2026_27.pdf",
+      "page": 1,
+      "section": "Section 1.2: Indoor Academic and Seminar Venues",
+      "citation": "Venue Rules and Capacity Catalogue (2026–2027) [SAMPLE], Page 1, Section 1.2: Indoor Academic and Seminar Venues",
+      "similarity": 0.764
+    },
+    {
+      "document_name": "Venue Rules and Capacity Catalogue (2026–2027) [SAMPLE]",
+      "source_file": "Venue_Rules_and_Capacity_2026_27.pdf",
+      "page": 1,
+      "section": "Section 1.1: General Venue Allocation Rules",
+      "citation": "Venue Rules and Capacity Catalogue (2026–2027) [SAMPLE], Page 1, Section 1.1: General Venue Allocation Rules",
+      "similarity": 0.721
+    },
+    {
+      "document_name": "Event Cost Catalogue (2026–2027) [SAMPLE]",
+      "source_file": "Event_Cost_Catalogue_2026_27.pdf",
+      "page": 2,
+      "section": "Section 2.1: Audio-Visual, Stage, and Technical Packages",
+      "citation": "Event Cost Catalogue (2026–2027) [SAMPLE], Page 2, Section 2.1: Audio-Visual, Stage, and Technical Packages",
+      "similarity": 0.634
+    },
+    {
+      "document_name": "Event Cost Catalogue (2026–2027) [SAMPLE]",
+      "source_file": "Event_Cost_Catalogue_2026_27.pdf",
+      "page": 3,
+      "section": "Section 3.2: Approved Low-Cost Alternatives (For Budget Conflict Resolution)",
+      "citation": "Event Cost Catalogue (2026–2027) [SAMPLE], Page 3, Section 3.2: Approved Low-Cost Alternatives (For Budget Conflict Resolution)",
+      "similarity": 0.585
+    },
+    {
+      "document_name": "Event Cost Catalogue (2026–2027) [SAMPLE]",
+      "source_file": "Event_Cost_Catalogue_2026_27.pdf",
+      "page": 1,
+      "section": "Section 1.2: Pricing Basis and Unlisted Items",
+      "citation": "Event Cost Catalogue (2026–2027) [SAMPLE], Page 1, Section 1.2: Pricing Basis and Unlisted Items",
+      "similarity": 0.515
+    }
+  ],
+  "missing_evidence_escalations": [
+    "Requirement mentions 'drone', which is NOT covered or priced in the sample college documents (Guidelines, Page 3, Section 3.2; Cost Catalogue, Page 1, Section 1.2). Escalate to faculty."
+  ]
+}

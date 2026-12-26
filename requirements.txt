@@ -1,0 +1,14 @@
+crewai
+langgraph
+langgraph-checkpoint-sqlite
+a2a-sdk
+chromadb
+pypdf
+reportlab
+streamlit
+fastapi
+uvicorn
+httpx
+python-dotenv
+litellm
+pydantic

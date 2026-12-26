@@ -1,0 +1,79 @@
+{
+  "name": "College Event Assistant - 1. Event Request Intake & Workflow Trigger",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-request-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "intake-webhook-01",
+      "name": "Event Request Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "event-request-intake"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8502/events/register",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body || $json) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "register-api-02",
+      "name": "Register & Trigger LangGraph API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ n8n_workflow: 'event_request_intake', registered: true, api_result: $json }) }}",
+        "options": {}
+      },
+      "id": "intake-respond-03",
+      "name": "Respond to Caller",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Event Request Webhook": {
+      "main": [
+        [
+          {
+            "node": "Register & Trigger LangGraph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register & Trigger LangGraph API": {
+      "main": [
+        [
+          {
+            "node": "Respond to Caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "description": "Receives event requests, registers them in SQLite via FastAPI bridge, and triggers the LangGraph multi-agent workflow."
+  }
+}

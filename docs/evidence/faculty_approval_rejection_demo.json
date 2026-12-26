@@ -1,0 +1,65 @@
+{
+  "rejection_demo": {
+    "request_id": "EVT-58142E3E",
+    "final_status": "REJECTED",
+    "note": "Escalated due to prohibited fog machine & undocumented drone show; rejected by faculty, no email sent."
+  },
+  "approval_demo": {
+    "request_id": "EVT-259AB817",
+    "checkpoint_before_decision": {
+      "next_nodes": [
+        "faculty_approval"
+      ],
+      "values_keys": [
+        "request_id",
+        "event",
+        "use_llm",
+        "revision_count",
+        "revision_notes",
+        "rag_citations",
+        "rag_venue_context",
+        "rag_cost_context",
+        "rag_missing_evidence",
+        "rag_top_similarity",
+        "proposed_venue_name",
+        "schedule",
+        "budget_calc",
+        "planner_output",
+        "budget_output",
+        "llm_model",
+        "policy_review",
+        "a2a_task_id",
+        "conflicts",
+        "resolutions",
+        "proposal_id",
+        "proposal_markdown",
+        "final_status"
+      ],
+      "final_status": "AWAITING_APPROVAL",
+      "proposal_id": "PROP-259AB817-V1",
+      "has_interrupt": true
+    },
+    "final_status": "EMAILED",
+    "note": "Submitted via n8n intake webhook, reviewed by live CrewAI (qwen2.5:1.5b) + remote A2A Policy Reviewer, paused in SQLite checkpoint, approved by Dr. Meera Nair, delivered via n8n SMTP, and verified via IMAP."
+  },
+  "recorded_faculty_decisions": [
+    {
+      "id": 2,
+      "request_id": "EVT-259AB817",
+      "proposal_id": "PROP-259AB817-V1",
+      "decision": "APPROVED",
+      "faculty_name": "Dr. Meera Nair",
+      "comments": "Approved after live CrewAI + A2A Policy Review. Proceed with setup.",
+      "decided_at": "2026-12-26T19:03:41+00:00"
+    },
+    {
+      "id": 1,
+      "request_id": "EVT-58142E3E",
+      "proposal_id": "PROP-58142E3E-V1",
+      "decision": "REJECTED",
+      "faculty_name": "Dr. Meera Nair",
+      "comments": "Rejected due to prohibited indoor/campus fog machine and undocumented aerial drone show.",
+      "decided_at": "2026-12-26T18:48:55+00:00"
+    }
+  ]
+}
