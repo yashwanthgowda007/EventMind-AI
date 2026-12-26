@@ -135,6 +135,50 @@ Three clearly labeled **SAMPLE COLLEGE DOCUMENTS** (Markdown sources + generated
 
 ---
 
+## 🎬 How It Works — Live Walkthrough (3 Real Demos)
+
+Try the live UI at **https://eventmind-ai-3jkte9qiow6ihd4iht46hx.streamlit.app/** using the three one-click preset buttons on **➕ Create Request**, or inspect the real captured outputs under [`docs/evidence/`](docs/evidence/).
+
+### Flow Summary
+```text
+Event Request
+  → 1. ChromaDB RAG (3 Sample College PDFs with page & section citations)
+  → 2. Event Planner Agent (CrewAI)
+  → 3. Budget Reviewer Agent (CrewAI, collaborating via context=[plan_task])
+  → 4. Policy Reviewer Agent (Separate OS process via real A2A JSON-RPC)
+  → 5. Conflict Resolution (Venue · Budget · Curfew · Escalation)
+  → 6. Final Proposal (Saved to SQLite)
+  → 7. Faculty Approval (LangGraph interrupt() checkpoint pause)
+  → 8. n8n SMTP Email + Real IMAP Inbox Receipt Verification
+```
+
+### Demo 1 — ✅ Compliant Workshop (`EVT-259AB817`)
+| Step | Result |
+| :--- | :--- |
+| **Input** | *AI & RAG Hands-On Workshop* · `65` participants · `₹18,000` budget · `CS Seminar Hall` · `10:00–16:30` |
+| **RAG + CrewAI** | Calculates **`₹15,290`** *(Subtotal `₹13,900` + 10% contingency `₹1,390`)* — within budget |
+| **Remote A2A (`:9100`)** | Task `7ba250a4-b927-40be-af2d-5d025f11f41a` → **`COMPLIANT`** |
+| **HITL Pause** | Stops at `faculty_approval` (`has_interrupt: true`, saved in SQLite — no auto-approval) |
+| **Approve + Email** | `Dr. Meera Nair` approves → n8n sends real SMTP email → IMAP verifies receipt (`verified: true`, `Message-ID: <e879b4ea-dba6-7484-9db7-4d72a27cf831@college.edu>`) → **`EMAILED`** |
+
+### Demo 2 — ⚠️ Automatic Conflict Resolution (`EVT-F762319A`)
+- **Input:** *Annual TechFest Hackathon* · `220` participants · `₹60,000` budget · `CS Seminar Hall` (max `80`) · `10:00–22:30` (past `21:00` weekday curfew) · *Full lunch, LED wall, pro photos, printed certificates, trophies, stage lighting*
+
+| Conflict Detected | Automatic Resolution Applied | Source Citation |
+| :--- | :--- | :--- |
+| `CAPACITY_EXCEEDED` (`80 < 220`) | Reallocated **`CS Seminar Hall` → `Basketball Court Arena`** (cap `400`, fee `₹7,500`) | Venue Rules, Page 1 Sec 1.1 & Page 3 Sec 3.3 |
+| `CURFEW_VIOLATION` (`22:30 > 21:00`) | Adjusted end time **`22:30` → `21:00`** | Guidelines, Page 1 Sec 1.3 |
+| `BUDGET_EXCEEDED` (`₹1,33,650`) | Applied approved low-cost swaps → **`₹54,670`** (**saved `₹78,980`!**) | Cost Catalogue, Page 3 Sec 3.2 |
+
+- **Result:** Resolved cleanly (`needs_escalation: false`) → paused at **`AWAITING_APPROVAL`** for faculty decision.
+
+### Demo 3 — 🚨 Missing Evidence & Prohibited Item Escalation (`EVT-58142E3E`)
+- **Input:** *SkyTech Innovation Night* · `250` participants · `₹45,000` · **`Aerial drone show, fog machine`**
+- **What happens:** ChromaDB RAG flags `drone` and `aerial` as **undocumented** (`Guidelines, Page 3 Sec 3.2; Cost Catalogue, Page 1 Sec 1.2`) and the A2A Policy Reviewer flags `fog machine` as **prohibited**. Instead of inventing rules or prices, the system sets status to **`ESCALATED`**.
+- **Faculty Decision:** `Dr. Meera Nair` clicks **Reject** → stored in SQLite & n8n → **email delivery is skipped** → final status **`REJECTED`**.
+
+---
+
 ## ✅ Verified Integration Evidence
 
 Real outputs captured from live runs are committed under [`docs/evidence/`](docs/evidence/):
@@ -263,6 +307,15 @@ EventMind-AI/
 ├── requirements.txt
 └── README.md
 ```
+
+---
+
+## 💡 Viva Quick Q&A
+
+- **Why use both CrewAI and LangGraph?** CrewAI handles *agent collaboration* (Event Planner → Budget Reviewer sharing task context), while LangGraph handles *workflow orchestration* (shared state, conditional routing, conflict loop, and SQLite HITL checkpointing).
+- **How is A2A genuine and not simulated?** `app/a2a_server.py` runs as its own separate OS process on port `9100` built with Google's official `a2a-sdk` v1.4, exposing `/.well-known/agent-card.json` and a JSON-RPC `SendMessage` endpoint. `app/a2a_client.py` discovers the Agent Card and logs full wire traces to SQLite (`docs/evidence/a2a_communication.json`).
+- **How does the system prevent hallucinated rules or prices?** Exact venue capacities, INR prices, and safety formulas live in grounded sample documents (`documents/*.pdf`) and `app/domain_rules.py`. Undocumented requests (*drone shows, live cooking, VR headsets*) automatically escalate to faculty instead of guessing.
+- **How is email delivery actually verified?** After n8n sends via SMTP, `app/n8n_client.py` connects to the destination inbox over **IMAP** and matches the exact `Subject` and `Message-ID` (`verified: true`). A send-node success alone is never treated as proof of receipt.
 
 ---
 
